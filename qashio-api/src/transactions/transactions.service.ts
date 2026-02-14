@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  OnModuleInit,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   Repository,
@@ -8,22 +13,34 @@ import {
   MoreThanOrEqual,
   LessThanOrEqual,
 } from 'typeorm';
+import { ClientKafka } from '@nestjs/microservices';
 import { Transaction, TransactionType } from './transaction.entity';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { QueryTransactionDto } from './dto/query-transaction.dto';
 
 @Injectable()
-export class TransactionsService {
+export class TransactionsService implements OnModuleInit {
   constructor(
     @InjectRepository(Transaction)
     private readonly transactionRepo: Repository<Transaction>,
+    @Inject('KAFKA_SERVICE')
+    private readonly kafkaClient: ClientKafka,
   ) {}
+
+  async onModuleInit() {
+    await this.kafkaClient.connect();
+  }
 
   async create(dto: CreateTransactionDto): Promise<Transaction> {
     const transaction = this.transactionRepo.create(dto);
     const saved = await this.transactionRepo.save(transaction);
-    return this.findOne(saved.id);
+    const result = await this.findOne(saved.id);
+    this.kafkaClient.emit('transaction.created', {
+      key: result.id,
+      value: result,
+    });
+    return result;
   }
 
   async findAll(query: QueryTransactionDto) {
@@ -103,7 +120,12 @@ export class TransactionsService {
     const transaction = await this.findOne(id);
     Object.assign(transaction, dto);
     await this.transactionRepo.save(transaction);
-    return this.findOne(id);
+    const result = await this.findOne(id);
+    this.kafkaClient.emit('transaction.updated', {
+      key: result.id,
+      value: result,
+    });
+    return result;
   }
 
   async remove(id: string): Promise<void> {

@@ -1,8 +1,7 @@
-import { TypeOrmModuleOptions } from '@nestjs/typeorm';
-
-export const databaseConfig = (): TypeOrmModuleOptions => ({
-  type: 'postgres',
-  url: process.env.DATABASE_URL,
-  autoLoadEntities: true,
-  synchronize: process.env.NODE_ENV !== 'production',
+export const databaseConfig = () => ({
+  database: {
+    url:
+      process.env.DATABASE_URL ||
+      'postgresql://postgres:password@localhost:5432/qashio_points',
+  },
 });
