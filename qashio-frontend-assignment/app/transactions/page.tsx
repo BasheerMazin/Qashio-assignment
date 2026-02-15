@@ -1,17 +1,8 @@
-'use client';
+import { getTransactions } from "@/lib/api";
+import TransactionsView from "./TransactionsView";
 
-import { Box, Typography } from '@mui/material';
+export default async function TransactionsPage() {
+  const initialData = await getTransactions({ page: 1, limit: 10 });
 
-export default function TransactionsPage() {
-  return (
-    <Box>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Transactions
-      </Typography>
-      <Typography variant="body1" color="text.secondary">
-        View and manage your transactions
-      </Typography>
-      {/* Implement transactions list, filters, and details dialog here */}
-    </Box>
-  );
-} 
+  return <TransactionsView initialData={initialData} />;
+}

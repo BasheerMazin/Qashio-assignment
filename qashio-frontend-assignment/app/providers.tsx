@@ -1,23 +1,24 @@
-'use client';
+"use client";
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import { ReactNode, useState } from 'react';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+import { ReactNode, useState } from "react";
 
 // Create a custom theme
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#0063cc',
+      main: "#0063cc",
     },
     secondary: {
-      main: '#19857b',
+      main: "#19857b",
     },
     background: {
-      default: '#f8f9fa',
+      default: "#f8f9fa",
     },
   },
   typography: {
@@ -29,13 +30,15 @@ export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <CssBaseline />
-          {children}
-        </LocalizationProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <AppRouterCacheProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider theme={theme}>
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <CssBaseline />
+            {children}
+          </LocalizationProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </AppRouterCacheProvider>
   );
-} 
+}

@@ -48,7 +48,17 @@ export class TransactionsService implements OnModuleInit {
     const limit = query.limit ?? 10;
     const sortBy = query.sortBy ?? 'date';
     const sortOrder = query.sortOrder ?? 'DESC';
-    const { category, type, startDate, endDate, search } = query;
+    const {
+      category,
+      type,
+      status,
+      startDate,
+      endDate,
+      search,
+      reference,
+      minAmount,
+      maxAmount,
+    } = query;
 
     const qb: SelectQueryBuilder<Transaction> = this.transactionRepo
       .createQueryBuilder('transaction')
@@ -70,6 +80,24 @@ export class TransactionsService implements OnModuleInit {
       qb.andWhere('transaction.date <= :endDate', { endDate });
     }
 
+    if (status) {
+      qb.andWhere('transaction.status = :status', { status });
+    }
+
+    if (reference) {
+      qb.andWhere('transaction.reference ILIKE :reference', {
+        reference: `%${reference}%`,
+      });
+    }
+
+    if (minAmount !== undefined) {
+      qb.andWhere('transaction.amount >= :minAmount', { minAmount });
+    }
+
+    if (maxAmount !== undefined) {
+      qb.andWhere('transaction.amount <= :maxAmount', { maxAmount });
+    }
+
     if (search) {
       qb.andWhere(
         '(transaction.reference ILIKE :search OR transaction.counterparty ILIKE :search OR transaction.narration ILIKE :search)',
@@ -84,6 +112,8 @@ export class TransactionsService implements OnModuleInit {
       'updatedAt',
       'status',
       'type',
+      'reference',
+      'counterparty',
     ];
     const safeSort = allowedSortFields.includes(sortBy) ? sortBy : 'date';
     qb.orderBy(`transaction.${safeSort}`, sortOrder);

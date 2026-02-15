@@ -4,12 +4,12 @@ export interface Transaction {
   reference: string;
   counterparty: string;
   amount: number;
-  status: 'Completed' | 'Pending' | 'Failed';
+  status: "Completed" | "Pending" | "Failed";
   category: string;
   narration: string;
 }
 
-export type TransactionFormData = Omit<Transaction, 'id'>;
+export type TransactionFormData = Omit<Transaction, "id">;
 
 export interface TransactionFilters {
   dateRange: {
@@ -17,4 +17,4 @@ export interface TransactionFilters {
     endDate: Date | null;
   };
   searchTerm: string;
-} 
+}
